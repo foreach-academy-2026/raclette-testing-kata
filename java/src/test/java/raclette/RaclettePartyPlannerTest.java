@@ -1,6 +1,5 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,7 +10,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -50,11 +48,13 @@ class RaclettePartyPlannerTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse de préparer une soirée sans convive")
     void noPartyWithoutGuests() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        RaclettePartyPlanner planner = new RaclettePartyPlanner(new InMemoryGuestRepository(), stubPrice2490);
+
+        // Act + Assert
+        assertThrows(NoGuestsException.class, () -> planner.plan("raclette-savoie"));
     }
 
     @Test
@@ -73,10 +73,15 @@ class RaclettePartyPlannerTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un convive déjà inscrit, sans tenir compte de la casse")
     void rejectsADuplicateGuest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        when(guestRepository.findAll()).thenReturn(List.of(new Guest("Alice", Appetite.HEARTY, false)));
+        RaclettePartyPlanner planner = new RaclettePartyPlanner(guestRepository, stubPrice2490);
+        Guest lowercaseAlice = new Guest("alice", Appetite.LIGHT, true);
+
+        // Act + Assert
+        assertThrows(DuplicateGuestException.class, () -> planner.registerGuest(lowercaseAlice));
+        verify(guestRepository, never()).save(any());
     }
 }
