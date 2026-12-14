@@ -19,7 +19,7 @@ public class PriceCalculator {
         int pricePerKg = priceProvider.pricePerKgInCents(cheese);
         int cost = (grams * pricePerKg + 500) / 1000;
 
-        if (grams > VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
+        if (grams >= VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
             cost -= cost / 10;
         }
         return cost;
