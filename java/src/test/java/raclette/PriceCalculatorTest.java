@@ -1,12 +1,10 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class PriceCalculatorTest {
 
@@ -29,50 +27,61 @@ class PriceCalculatorTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("arrondit le prix au centime le plus proche")
     void roundsToTheNearestCent() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Act : 150 g à 24,90 €/kg = 373,5 centimes
+        int cost = calculator.cheeseCost("raclette-savoie", 150);
+
+        // Assert
+        assertEquals(374, cost);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("n'applique pas de remise en dessous de 2 kg")
     void noDiscountBelowTwoKilos() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Act : 1999 g à 24,90 €/kg = 4977,51 centimes
+        int cost = calculator.cheeseCost("raclette-savoie", 1999);
+
+        // Assert
+        assertEquals(4978, cost);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("applique 10 % de remise à partir de 2 kg")
     void tenPercentDiscountFromTwoKilos() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Act : 2000 g à 24,90 €/kg = 4980 centimes, moins 498 de remise
+        int cost = calculator.cheeseCost("raclette-savoie", 2000);
+
+        // Assert
+        assertEquals(4482, cost);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("arrondit la remise au centime inférieur")
     void discountIsRoundedDown() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Act : 2100 g à 24,90 €/kg = 5229 centimes, remise de 522,9 arrondie à 522
+        int cost = calculator.cheeseCost("raclette-savoie", 2100);
+
+        // Assert
+        assertEquals(4707, cost);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse une quantité négative")
     void rejectsANegativeQuantity() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertThrows(IllegalArgumentException.class, () -> calculator.cheeseCost("raclette-savoie", -1));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("laisse remonter l'erreur quand le fromage est inconnu")
     void unknownCheese() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : un stub qui ne connaît aucun fromage
+        CheesePriceProvider emptyCatalog = cheese -> {
+            throw new UnknownCheeseException(cheese);
+        };
+        PriceCalculator calculatorWithoutCheese = new PriceCalculator(emptyCatalog);
+
+        // Act + Assert
+        assertThrows(UnknownCheeseException.class, () -> calculatorWithoutCheese.cheeseCost("comté", 500));
     }
 }

@@ -1,13 +1,11 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class CheeseCalculatorTest {
 
@@ -33,26 +31,52 @@ class CheeseCalculatorTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("arrondit à la centaine de grammes supérieure")
     void roundsUpToTheNextHundredGrams() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : 150 g + 200 g + 300 g = 650 g
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.LIGHT, false),
+                new Guest("Bob", Appetite.NORMAL, false),
+                new Guest("Chloé", Appetite.HEARTY, false)
+        );
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(700, grams);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("additionne les portions de tous les convives")
     void addsUpEveryPortion() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : 300 g + 200 g + 200 g
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.HEARTY, false),
+                new Guest("Bob", Appetite.NORMAL, false),
+                new Guest("Chloé", Appetite.NORMAL, false)
+        );
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(700, grams);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("n'arrondit pas un total déjà multiple de 100 g")
     void keepsAnExactHundred() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : 200 g + 300 g = 500 g
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.NORMAL, false),
+                new Guest("Bob", Appetite.HEARTY, false)
+        );
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(500, grams);
     }
 }
