@@ -19,7 +19,7 @@ public class ShoppingListBuilder {
                 cheeseCalculator.cheeseFor(guests),
                 guestCount * POTATO_GRAMS_PER_GUEST,
                 meatEaters * CHARCUTERIE_GRAMS_PER_MEAT_EATER,
-                guestCount / GUESTS_PER_PICKLE_JAR
+                (guestCount + GUESTS_PER_PICKLE_JAR - 1) / GUESTS_PER_PICKLE_JAR
         );
     }
 }
