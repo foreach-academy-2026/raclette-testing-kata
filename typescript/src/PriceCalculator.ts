@@ -14,7 +14,7 @@ export class PriceCalculator {
     const pricePerKg = this.priceProvider.pricePerKgInCents(cheese);
     let cost = Math.round((grams * pricePerKg) / 1000);
 
-    if (grams > VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
+    if (grams >= VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
       cost -= Math.floor(cost / 10);
     }
     return cost;
