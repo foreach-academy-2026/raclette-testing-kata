@@ -42,7 +42,11 @@ describe('RaclettePartyPlanner', () => {
     });
   });
 
-  it.todo('refuse de préparer une soirée sans convive');
+  it('refuse de préparer une soirée sans convive', () => {
+    const planner = new RaclettePartyPlanner(new InMemoryGuestRepository(), stubPrice2490);
+
+    expect(() => planner.plan('raclette-savoie')).toThrow(NoGuestsError);
+  });
 
   it('enregistre un nouveau convive', () => {
     // Arrange
@@ -57,5 +61,13 @@ describe('RaclettePartyPlanner', () => {
     expect(guestRepository.save).toHaveBeenCalledWith(alice);
   });
 
-  it.todo('refuse un convive déjà inscrit, sans tenir compte de la casse');
+  it('refuse un convive déjà inscrit, sans tenir compte de la casse', () => {
+    // Arrange
+    const guestRepository = mockGuestRepository([new Guest('Alice', 'HEARTY', false)]);
+    const planner = new RaclettePartyPlanner(guestRepository, stubPrice2490);
+
+    // Act + Assert
+    expect(() => planner.registerGuest(new Guest('alice', 'LIGHT', true))).toThrow(DuplicateGuestError);
+    expect(guestRepository.save).not.toHaveBeenCalled();
+  });
 });

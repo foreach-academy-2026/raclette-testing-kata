@@ -12,7 +12,11 @@ describe('Guest', () => {
     expect(guest.vegetarian).toBe(true);
   });
 
-  it.todo('refuse un nom vide');
+  it('refuse un nom vide', () => {
+    expect(() => new Guest('', 'NORMAL', false)).toThrow();
+  });
 
-  it.todo("refuse un nom composé uniquement d'espaces");
+  it("refuse un nom composé uniquement d'espaces", () => {
+    expect(() => new Guest('   ', 'NORMAL', false)).toThrow();
+  });
 });

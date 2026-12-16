@@ -25,13 +25,41 @@ describe('ShoppingListBuilder', () => {
     expect(list).toEqual({ cheeseGrams: 900, potatoGrams: 1000, charcuterieGrams: 450, pickleJars: 1 });
   });
 
-  it.todo('prévoit 250 g de pommes de terre par convive');
+  it('prévoit 250 g de pommes de terre par convive', () => {
+    const list = builder.build(guests(3));
 
-  it.todo('ne prévoit pas de charcuterie pour les végétariens');
+    expect(list.potatoGrams).toBe(750);
+  });
 
-  it.todo('prévoit un bocal de cornichons même pour un convive seul');
+  it('ne prévoit pas de charcuterie pour les végétariens', () => {
+    // Arrange
+    const table = [
+      new Guest('Alice', 'NORMAL', true),
+      new Guest('Bob', 'NORMAL', true),
+      new Guest('Chloé', 'NORMAL', false),
+    ];
 
-  it.todo('prévoit un bocal de cornichons de plus dès le 5e convive');
+    // Act
+    const list = builder.build(table);
 
-  it.todo("prévoit une liste vide quand il n'y a aucun convive");
+    // Assert
+    expect(list.charcuterieGrams).toBe(150);
+  });
+
+  it('prévoit un bocal de cornichons même pour un convive seul', () => {
+    const list = builder.build(guests(1));
+
+    expect(list.pickleJars).toBe(1);
+  });
+
+  it('prévoit un bocal de cornichons de plus dès le 5e convive', () => {
+    expect(builder.build(guests(4)).pickleJars).toBe(1);
+    expect(builder.build(guests(5)).pickleJars).toBe(2);
+  });
+
+  it("prévoit une liste vide quand il n'y a aucun convive", () => {
+    const list = builder.build([]);
+
+    expect(list).toEqual({ cheeseGrams: 0, potatoGrams: 0, charcuterieGrams: 0, pickleJars: 0 });
+  });
 });

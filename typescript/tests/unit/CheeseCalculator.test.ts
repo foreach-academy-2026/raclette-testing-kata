@@ -20,9 +20,30 @@ describe('CheeseCalculator', () => {
     expect(calculator.cheeseFor([])).toBe(0);
   });
 
-  it.todo('arrondit à la centaine de grammes supérieure');
+  it('arrondit à la centaine de grammes supérieure', () => {
+    const guests = [new Guest('Alice', 'LIGHT', false)];
 
-  it.todo('additionne les portions de tous les convives');
+    expect(calculator.cheeseFor(guests)).toBe(200);
+  });
 
-  it.todo("n'arrondit pas un total déjà multiple de 100 g");
+  it('additionne les portions de tous les convives', () => {
+    // Arrange
+    const guests = [
+      new Guest('Alice', 'LIGHT', false),
+      new Guest('Bob', 'NORMAL', false),
+      new Guest('Chloé', 'HEARTY', true),
+    ];
+
+    // Act
+    const grams = calculator.cheeseFor(guests);
+
+    // Assert : 150 + 200 + 300 = 650 g, arrondi à 700 g
+    expect(grams).toBe(700);
+  });
+
+  it("n'arrondit pas un total déjà multiple de 100 g", () => {
+    const guests = [new Guest('Alice', 'HEARTY', false), new Guest('Bob', 'NORMAL', false)];
+
+    expect(calculator.cheeseFor(guests)).toBe(500);
+  });
 });
