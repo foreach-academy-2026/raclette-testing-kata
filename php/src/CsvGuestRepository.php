@@ -30,6 +30,9 @@ final class CsvGuestRepository implements GuestRepository
 
     public function save(Guest $guest): void
     {
+        if (!file_exists($this->filePath)) {
+            file_put_contents($this->filePath, self::HEADER . "\n");
+        }
         $line = sprintf("%s;%s;%s\n", $guest->name, $guest->appetite->value, $guest->vegetarian ? 'true' : 'false');
         file_put_contents($this->filePath, $line, FILE_APPEND);
     }

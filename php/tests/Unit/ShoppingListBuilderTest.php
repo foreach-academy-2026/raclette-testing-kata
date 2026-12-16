@@ -44,40 +44,57 @@ final class ShoppingListBuilderTest extends TestCase
     #[TestDox("prévoit 250 g de pommes de terre par convive")]
     public function potatoesForEveryGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = self::guests(3);
+
+        $list = $this->builder->build($guests);
+
+        self::assertSame(750, $list->potatoGrams);
     }
 
     #[Test]
     #[TestDox("ne prévoit pas de charcuterie pour les végétariens")]
     public function noCharcuterieForVegetarians(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = [
+            new Guest('Alice', Appetite::NORMAL, true),
+            new Guest('Bob', Appetite::NORMAL, false),
+            new Guest('Chloé', Appetite::NORMAL, false),
+        ];
+
+        $list = $this->builder->build($guests);
+
+        self::assertSame(300, $list->charcuterieGrams);
     }
 
     #[Test]
     #[TestDox("prévoit un bocal de cornichons même pour un convive seul")]
     public function oneJarForASingleGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = self::guests(1);
+
+        $list = $this->builder->build($guests);
+
+        self::assertSame(1, $list->pickleJars);
     }
 
     #[Test]
     #[TestDox("prévoit un bocal de cornichons de plus dès le 5e convive")]
     public function anExtraJarFromTheFifthGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = self::guests(5);
+
+        $list = $this->builder->build($guests);
+
+        self::assertSame(2, $list->pickleJars);
     }
 
     #[Test]
     #[TestDox("prévoit une liste vide quand il n'y a aucun convive")]
     public function emptyListWithoutGuests(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $list = $this->builder->build([]);
+
+        self::assertEquals(new ShoppingList(0, 0, 0, 0), $list);
     }
 
     /** @return list<Guest> */

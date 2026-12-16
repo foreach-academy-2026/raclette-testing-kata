@@ -28,7 +28,7 @@ final class ShoppingListBuilder
             $this->cheeseCalculator->cheeseFor($guests),
             $guestCount * self::POTATO_GRAMS_PER_GUEST,
             $meatEaters * self::CHARCUTERIE_GRAMS_PER_MEAT_EATER,
-            intdiv($guestCount, self::GUESTS_PER_PICKLE_JAR),
+            intdiv($guestCount + self::GUESTS_PER_PICKLE_JAR - 1, self::GUESTS_PER_PICKLE_JAR),
         );
     }
 }

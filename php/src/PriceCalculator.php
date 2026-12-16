@@ -22,7 +22,7 @@ final class PriceCalculator
         $pricePerKg = $this->priceProvider->pricePerKgInCents($cheese);
         $cost = intdiv($grams * $pricePerKg + 500, 1000);
 
-        if ($grams > self::VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
+        if ($grams >= self::VOLUME_DISCOUNT_THRESHOLD_GRAMS) {
             $cost -= intdiv($cost, 10);
         }
 

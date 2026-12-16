@@ -45,23 +45,42 @@ final class CheeseCalculatorTest extends TestCase
     #[TestDox("arrondit à la centaine de grammes supérieure")]
     public function roundsUpToTheNextHundredGrams(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = [
+            new Guest('Alice', Appetite::LIGHT, false),
+            new Guest('Bob', Appetite::NORMAL, false),
+            new Guest('Chloé', Appetite::HEARTY, false),
+        ];
+
+        $grams = $this->calculator->cheeseFor($guests);
+
+        self::assertSame(700, $grams);
     }
 
     #[Test]
     #[TestDox("additionne les portions de tous les convives")]
     public function addsUpEveryPortion(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = [
+            new Guest('Alice', Appetite::LIGHT, false),
+            new Guest('Bob', Appetite::LIGHT, false),
+        ];
+
+        $grams = $this->calculator->cheeseFor($guests);
+
+        self::assertSame(300, $grams);
     }
 
     #[Test]
     #[TestDox("n'arrondit pas un total déjà multiple de 100 g")]
     public function keepsAnExactHundred(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guests = [
+            new Guest('Alice', Appetite::NORMAL, false),
+            new Guest('Bob', Appetite::HEARTY, false),
+        ];
+
+        $grams = $this->calculator->cheeseFor($guests);
+
+        self::assertSame(500, $grams);
     }
 }

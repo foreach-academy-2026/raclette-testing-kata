@@ -29,15 +29,17 @@ final class GuestTest extends TestCase
     #[TestDox("refuse un nom vide")]
     public function rejectsAnEmptyName(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Guest('', Appetite::NORMAL, false);
     }
 
     #[Test]
     #[TestDox("refuse un nom composé uniquement d'espaces")]
     public function rejectsABlankName(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Guest('   ', Appetite::NORMAL, false);
     }
 }

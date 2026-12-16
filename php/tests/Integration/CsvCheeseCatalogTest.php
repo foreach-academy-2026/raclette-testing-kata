@@ -37,15 +37,24 @@ final class CsvCheeseCatalogTest extends TestCase
     #[TestDox("signale un fromage absent du catalogue")]
     public function unknownCheese(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Assert
+        $this->expectException(UnknownCheeseException::class);
+
+        // Act
+        $this->catalog->pricePerKgInCents('camembert');
     }
 
     #[Test]
     #[TestDox("échoue quand le fichier du catalogue n'existe pas")]
     public function missingFile(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : un chemin vers un fichier qui n'existe pas
+        $catalog = new CsvCheeseCatalog($this->tempDir . '/absent.csv');
+
+        // Assert
+        $this->expectException(\RuntimeException::class);
+
+        // Act
+        $catalog->pricePerKgInCents('raclette-savoie');
     }
 }

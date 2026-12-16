@@ -6,6 +6,7 @@ namespace Raclette\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Raclette\Appetite;
 use Raclette\CheesePriceProvider;
@@ -23,7 +24,7 @@ use Raclette\ShoppingList;
  */
 final class RaclettePartyPlannerTest extends TestCase
 {
-    private CheesePriceProvider $stubPrice2490;
+    private CheesePriceProvider&Stub $stubPrice2490;
 
     protected function setUp(): void
     {
@@ -55,8 +56,14 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("refuse de préparer une soirée sans convive")]
     public function noPartyWithoutGuests(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : un fake vide, aucun convive inscrit
+        $planner = new RaclettePartyPlanner(new InMemoryGuestRepository(), $this->stubPrice2490);
+
+        // Assert
+        $this->expectException(NoGuestsException::class);
+
+        // Act
+        $planner->plan('raclette-savoie');
     }
 
     #[Test]
@@ -78,7 +85,16 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("refuse un convive déjà inscrit, sans tenir compte de la casse")]
     public function rejectsADuplicateGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : « Alice » est déjà inscrite ; on vérifie que rien n'est enregistré
+        $guestRepository = $this->createMock(GuestRepository::class);
+        $guestRepository->method('findAll')->willReturn([new Guest('Alice', Appetite::NORMAL, false)]);
+        $guestRepository->expects($this->never())->method('save');
+        $planner = new RaclettePartyPlanner($guestRepository, $this->stubPrice2490);
+
+        // Assert
+        $this->expectException(DuplicateGuestException::class);
+
+        // Act : même nom, casse différente
+        $planner->registerGuest(new Guest('alice', Appetite::LIGHT, true));
     }
 }

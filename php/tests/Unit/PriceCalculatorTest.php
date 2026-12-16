@@ -39,47 +39,58 @@ final class PriceCalculatorTest extends TestCase
     #[TestDox("arrondit le prix au centime le plus proche")]
     public function roundsToTheNearestCent(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $cost = $this->calculator->cheeseCost('raclette-savoie', 150);
+
+        self::assertSame(374, $cost);
     }
 
     #[Test]
     #[TestDox("n'applique pas de remise en dessous de 2 kg")]
     public function noDiscountBelowTwoKilos(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $cost = $this->calculator->cheeseCost('raclette-savoie', 1999);
+
+        self::assertSame(4978, $cost);
     }
 
     #[Test]
     #[TestDox("applique 10 % de remise à partir de 2 kg")]
     public function tenPercentDiscountFromTwoKilos(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $cost = $this->calculator->cheeseCost('raclette-savoie', 2000);
+
+        self::assertSame(4482, $cost);
     }
 
     #[Test]
     #[TestDox("arrondit la remise au centime inférieur")]
     public function discountIsRoundedDown(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $cost = $this->calculator->cheeseCost('raclette-savoie', 2100);
+
+        self::assertSame(4707, $cost);
     }
 
     #[Test]
     #[TestDox("refuse une quantité négative")]
     public function rejectsANegativeQuantity(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->calculator->cheeseCost('raclette-savoie', -1);
     }
 
     #[Test]
     #[TestDox("laisse remonter l'erreur quand le fromage est inconnu")]
     public function unknownCheese(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $unknownCheeseProvider = $this->createStub(CheesePriceProvider::class);
+        $unknownCheeseProvider->method('pricePerKgInCents')
+            ->willThrowException(new UnknownCheeseException('camembert'));
+        $calculator = new PriceCalculator($unknownCheeseProvider);
+
+        $this->expectException(UnknownCheeseException::class);
+
+        $calculator->cheeseCost('camembert', 500);
     }
 }

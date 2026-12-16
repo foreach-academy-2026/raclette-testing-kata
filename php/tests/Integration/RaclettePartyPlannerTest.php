@@ -60,15 +60,33 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("inscrit des convives puis prépare le plan de la soirée")]
     public function registersGuestsThenPlansTheParty(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : aucun fichier de convives au départ
+        $planner = new RaclettePartyPlanner(new CsvGuestRepository($this->guestsFile), $this->catalog);
+
+        // Act
+        $planner->registerGuest(new Guest('Alice', Appetite::HEARTY, false));
+        $planner->registerGuest(new Guest('Bob', Appetite::LIGHT, true));
+        $plan = $planner->plan('raclette-valais');
+
+        // Assert : 300 + 150 = 450 g → 500 g ; 500 g × 32,90 €/kg = 1645 centimes
+        self::assertEquals(new PartyPlan(2, new ShoppingList(500, 500, 150, 1), 1645), $plan);
     }
 
     #[Test]
     #[TestDox("refuse un convive déjà inscrit dans le fichier")]
     public function rejectsAGuestAlreadyInTheFile(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : Alice est déjà dans le fichier
+        file_put_contents($this->guestsFile, "name;appetite;vegetarian\nAlice;HEARTY;false\n");
+        $planner = new RaclettePartyPlanner(new CsvGuestRepository($this->guestsFile), $this->catalog);
+
+        try {
+            // Act : même nom, casse différente
+            $planner->registerGuest(new Guest('ALICE', Appetite::LIGHT, true));
+            self::fail('Une DuplicateGuestException était attendue');
+        } catch (DuplicateGuestException) {
+            // Assert : le fichier n'a pas été modifié
+            self::assertSame("name;appetite;vegetarian\nAlice;HEARTY;false\n", file_get_contents($this->guestsFile));
+        }
     }
 }
