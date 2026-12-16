@@ -15,11 +15,11 @@ public class ShoppingListBuilder {
         int guestCount = guests.size();
         int meatEaters = (int) guests.stream().filter(guest -> !guest.vegetarian()).count();
 
-        return new ShoppingList(
+            return new ShoppingList(
                 cheeseCalculator.cheeseFor(guests),
                 guestCount * POTATO_GRAMS_PER_GUEST,
                 meatEaters * CHARCUTERIE_GRAMS_PER_MEAT_EATER,
-                guestCount / GUESTS_PER_PICKLE_JAR
+                (guestCount + GUESTS_PER_PICKLE_JAR - 1) / GUESTS_PER_PICKLE_JAR
         );
     }
 }

@@ -33,26 +33,51 @@ class CheeseCalculatorTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("arrondit à la centaine de grammes supérieure")
     void roundsUpToTheNextHundredGrams() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        List<Guest> guests = List.of(new Guest("Alice", Appetite.LIGHT, false));
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(200, grams);
+
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("additionne les portions de tous les convives")
     void addsUpEveryPortion() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.NORMAL, false),
+                new Guest("Bob", Appetite.NORMAL, false),
+                new Guest("Chloé", Appetite.HEARTY, false)
+        );
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(700, grams);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("n'arrondit pas un total déjà multiple de 100 g")
     void keepsAnExactHundred() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.NORMAL, false),
+                new Guest("Bob", Appetite.NORMAL, false),
+                new Guest("Chloé", Appetite.HEARTY, false),
+                new Guest("David", Appetite.HEARTY, false)
+        );
+
+        // Act
+        int grams = calculator.cheeseFor(guests);
+
+        // Assert
+        assertEquals(1000, grams);
     }
 }
