@@ -75,10 +75,10 @@ mod tests {
     fn prepare_le_plan_de_la_soiree_a_partir_des_convives_inscrits() {
         // Arrange : un « fake » en mémoire remplace le fichier CSV
         let guests = InMemoryGuestRepository::with(vec![
-            Guest::new("Alice", Appetite::Hearty, false).unwrap(),
-            Guest::new("Bob", Appetite::Light, true).unwrap(),
-            Guest::new("Chloé", Appetite::Normal, false).unwrap(),
-            Guest::new("David", Appetite::Normal, true).unwrap(),
+            Guest::new("Julien", Appetite::Hearty, false).unwrap(),
+            Guest::new("Jb", Appetite::Hearty, true).unwrap(),
+            Guest::new("Emeline", Appetite::Light, false).unwrap(),
+            Guest::new("Opheline", Appetite::Light, true).unwrap(),
         ]);
         let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
 
@@ -100,10 +100,16 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_de_preparer_une_soiree_sans_convive() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : aucun convive inscrit
+        let guests = InMemoryGuestRepository::default();
+        let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
+
+        // Act
+        let result = planner.plan("raclette-savoie");
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::NoGuests)));
     }
 
     #[test]
@@ -111,19 +117,29 @@ mod tests {
         // Arrange : le fake sert aussi d'espion (« spy ») pour vérifier les appels à save
         let guests = InMemoryGuestRepository::default();
         let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
-        let alice = Guest::new("Alice", Appetite::Hearty, false).unwrap();
+        let julien = Guest::new("Julien", Appetite::Hearty, false).unwrap();
 
         // Act
-        planner.register_guest(&alice).unwrap();
+        planner.register_guest(&julien).unwrap();
 
         // Assert : on vérifie l'interaction avec la doublure
-        assert_eq!(guests.saved(), vec![alice]);
+        assert_eq!(guests.saved(), vec![julien]);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_convive_deja_inscrit_sans_tenir_compte_de_la_casse() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : « Julien » est déjà inscrite
+        let guests = InMemoryGuestRepository::with(vec![
+            Guest::new("Julien", Appetite::Hearty, false).unwrap(),
+        ]);
+        let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
+        let duplicate = Guest::new("JULIEN", Appetite::Light, true).unwrap();
+
+        // Act
+        let result = planner.register_guest(&duplicate);
+
+        // Assert : erreur, et rien n'a été enregistré
+        assert!(matches!(result, Err(RacletteError::DuplicateGuest(_))));
+        assert!(guests.saved().is_empty());
     }
 }

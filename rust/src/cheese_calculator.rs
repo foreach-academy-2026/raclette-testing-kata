@@ -31,7 +31,7 @@ mod tests {
     #[test]
     fn prevoit_200_g_de_fromage_pour_un_convive_a_l_appetit_normal() {
         // Arrange
-        let guests = vec![guest("Alice", Appetite::Normal)];
+        let guests = vec![guest("Julien", Appetite::Normal)];
 
         // Act
         let grams = CheeseCalculator::new().cheese_for(&guests);
@@ -46,23 +46,48 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn arrondit_a_la_centaine_de_grammes_superieure() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 150 + 300 + 200 = 650 g
+        let guests = vec![
+            guest("Julien", Appetite::Light),
+            guest("Jb", Appetite::Hearty),
+            guest("Emeline", Appetite::Normal),
+        ];
+
+        // Act
+        let grams = CheeseCalculator::new().cheese_for(&guests);
+
+        // Assert : 650 g → 700 g
+        assert_eq!(grams, 700);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn additionne_les_portions_de_tous_les_convives() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 150 + 300 + 150 = 600 g, déjà un multiple de 100
+        let guests = vec![
+            guest("Julien", Appetite::Light),
+            guest("Jb", Appetite::Hearty),
+            guest("Emeline", Appetite::Light),
+        ];
+
+        // Act
+        let grams = CheeseCalculator::new().cheese_for(&guests);
+
+        // Assert
+        assert_eq!(grams, 600);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn n_arrondit_pas_un_total_deja_multiple_de_100_g() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 200 + 300 = 500 g, puis 300 + 300 = 600 g
+        let half_kilo = vec![guest("Julien", Appetite::Normal), guest("Jb", Appetite::Hearty)];
+        let six_hundred = vec![guest("Emeline", Appetite::Hearty), guest("Jb", Appetite::Hearty)];
+
+        // Act
+        let calculator = CheeseCalculator::new();
+
+        // Assert
+        assert_eq!(calculator.cheese_for(&half_kilo), 500);
+        assert_eq!(calculator.cheese_for(&six_hundred), 600);
     }
 }

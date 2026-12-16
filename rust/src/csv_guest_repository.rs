@@ -10,7 +10,7 @@ pub const HEADER: &str = "name;appetite;vegetarian";
 ///
 /// ```text
 /// name;appetite;vegetarian
-/// Alice;HEARTY;false
+/// Julien;HEARTY;false
 /// ```
 pub struct CsvGuestRepository {
     path: PathBuf,
@@ -38,7 +38,12 @@ impl GuestRepository for CsvGuestRepository {
     }
 
     fn save(&self, guest: &Guest) -> Result<(), RacletteError> {
+        // Un nouveau fichier commence par la ligne d'en-tête.
+        let is_new_file = !self.path.exists();
         let mut file = OpenOptions::new().create(true).append(true).open(&self.path)?;
+        if is_new_file {
+            writeln!(file, "{HEADER}")?;
+        }
         writeln!(
             file,
             "{};{};{}",

@@ -48,25 +48,29 @@ mod tests {
     #[test]
     fn cree_un_convive_avec_son_nom_son_appetit_et_son_regime() {
         // Arrange + Act
-        let guest = Guest::new("Alice", Appetite::Hearty, true).unwrap();
+        let guest = Guest::new("Julien", Appetite::Hearty, true).unwrap();
 
         // Assert
-        assert_eq!(guest.name(), "Alice");
+        assert_eq!(guest.name(), "Julien");
         assert_eq!(guest.appetite(), Appetite::Hearty);
         assert!(guest.is_vegetarian());
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_vide() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Act
+        let result = Guest::new("", Appetite::Normal, false);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_compose_uniquement_d_espaces() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Act
+        let result = Guest::new("   ", Appetite::Normal, false);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 }

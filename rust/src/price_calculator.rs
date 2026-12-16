@@ -26,7 +26,7 @@ impl<'a> PriceCalculator<'a> {
         let price_per_kg = self.price_provider.price_per_kg_in_cents(cheese)?;
         let mut cost = (grams * price_per_kg + 500) / 1000;
 
-        if grams > VOLUME_DISCOUNT_THRESHOLD_GRAMS {
+        if grams >= VOLUME_DISCOUNT_THRESHOLD_GRAMS {
             cost -= cost / 10;
         }
         Ok(cost)
@@ -36,7 +36,7 @@ impl<'a> PriceCalculator<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_doubles::StubPrice;
+    use crate::test_doubles::{StubPrice, UnknownCheeseStub};
 
     /// Doublure de test de type « stub » : elle renvoie toujours le même prix, sans lire de fichier.
     const STUB_PRICE_2490: StubPrice = StubPrice(2490);
@@ -54,44 +54,76 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn arrondit_le_prix_au_centime_le_plus_proche() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 150 g à 24,90 €/kg = 3,735 € → 374 centimes
+        let calculator = PriceCalculator::new(&STUB_PRICE_2490);
+
+        // Act
+        let cost = calculator.cheese_cost("raclette-savoie", 150).unwrap();
+
+        // Assert
+        assert_eq!(cost, 374);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn n_applique_pas_de_remise_en_dessous_de_2_kg() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 1999 g à 10 €/kg = 1999 centimes, sans remise
+        let price = StubPrice(1000);
+        let calculator = PriceCalculator::new(&price);
+
+        // Act
+        let cost = calculator.cheese_cost("raclette-savoie", 1999).unwrap();
+
+        // Assert
+        assert_eq!(cost, 1999);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn applique_10_pourcent_de_remise_a_partir_de_2_kg() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 2000 g à 10 €/kg = 2000 centimes, 2 kg pile incluent la remise
+        let price = StubPrice(1000);
+        let calculator = PriceCalculator::new(&price);
+
+        // Act
+        let cost = calculator.cheese_cost("raclette-savoie", 2000).unwrap();
+
+        // Assert : 2000 − 200 = 1800
+        assert_eq!(cost, 1800);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn arrondit_la_remise_au_centime_inferieur() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange : 2100 g à 24,90 €/kg = 5229 centimes, remise de 522,9 → 522
+        let calculator = PriceCalculator::new(&STUB_PRICE_2490);
+
+        // Act
+        let cost = calculator.cheese_cost("raclette-savoie", 2100).unwrap();
+
+        // Assert : 5229 − 522 = 4707
+        assert_eq!(cost, 4707);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_une_quantite_negative() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let calculator = PriceCalculator::new(&STUB_PRICE_2490);
+
+        // Act
+        let result = calculator.cheese_cost("raclette-savoie", -1);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::NegativeQuantity(-1))));
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn laisse_remonter_l_erreur_quand_le_fromage_est_inconnu() {
-        // À vous de jouer ! (indice : regardez crate::test_doubles::UnknownCheeseStub)
-        todo!("test à écrire");
+        // Arrange
+        let calculator = PriceCalculator::new(&UnknownCheeseStub);
+
+        // Act
+        let result = calculator.cheese_cost("raclette-inconnue", 500);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::UnknownCheese(_))));
     }
 }
