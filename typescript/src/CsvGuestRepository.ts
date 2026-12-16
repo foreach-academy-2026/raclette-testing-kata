@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseAppetite } from './Appetite.js';
 import { Guest } from './Guest.js';
 import type { GuestRepository } from './GuestRepository.js';
@@ -28,6 +28,9 @@ export class CsvGuestRepository implements GuestRepository {
   }
 
   save(guest: Guest): void {
+    if (!existsSync(this.filePath)) {
+      writeFileSync(this.filePath, `${HEADER}\n`);
+    }
     appendFileSync(this.filePath, `${guest.name};${guest.appetite};${guest.vegetarian}\n`);
   }
 }
