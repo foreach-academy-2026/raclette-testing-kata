@@ -17,7 +17,7 @@ export class ShoppingListBuilder {
       cheeseGrams: this.cheeseCalculator.cheeseFor(guests),
       potatoGrams: guests.length * POTATO_GRAMS_PER_GUEST,
       charcuterieGrams: meatEaters * CHARCUTERIE_GRAMS_PER_MEAT_EATER,
-      pickleJars: Math.floor(guests.length / GUESTS_PER_PICKLE_JAR),
+      pickleJars: Math.ceil(guests.length / GUESTS_PER_PICKLE_JAR),
     };
   }
 }
