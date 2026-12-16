@@ -1,7 +1,6 @@
 package raclette;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -13,7 +12,6 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class CsvCheeseCatalogIT {
 
@@ -40,18 +38,18 @@ class CsvCheeseCatalogIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("signale un fromage absent du catalogue")
     void unknownCheese() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertThrows(UnknownCheeseException.class, () -> catalog.pricePerKgInCents("mimolette"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("échoue quand le fichier du catalogue n'existe pas")
     void missingFile() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        CsvCheeseCatalog missingCatalog = new CsvCheeseCatalog(tempDir.resolve("absent.csv"));
+
+        // Act + Assert
+        assertThrows(UncheckedIOException.class, () -> missingCatalog.pricePerKgInCents("raclette-savoie"));
     }
 }

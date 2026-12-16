@@ -1,7 +1,6 @@
 package raclette;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -9,10 +8,10 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests d'intégration : le planificateur est branché sur les vraies implémentations
@@ -59,18 +58,34 @@ class RaclettePartyPlannerIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("inscrit des convives puis prépare le plan de la soirée")
     void registersGuestsThenPlansTheParty() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        RaclettePartyPlanner planner = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog);
+
+        // Act
+        planner.registerGuest(new Guest("Alice", Appetite.HEARTY, false));
+        planner.registerGuest(new Guest("Bob", Appetite.LIGHT, true));
+        PartyPlan plan = planner.plan("raclette-savoie");
+
+        // Assert
+        assertEquals(new PartyPlan(2, new ShoppingList(500, 500, 150, 1), 1245), plan);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un convive déjà inscrit dans le fichier")
-    void rejectsAGuestAlreadyInTheFile() {
-        // À vous de jouer !
-        fail("Test à écrire");
+    void rejectsAGuestAlreadyInTheFile() throws IOException {
+        // Arrange
+        Files.writeString(guestsFile, """
+                name;appetite;vegetarian
+                Alice;HEARTY;false
+                """);
+        CsvGuestRepository repository = new CsvGuestRepository(guestsFile);
+        RaclettePartyPlanner planner = new RaclettePartyPlanner(repository, catalog);
+
+        // Act + Assert
+        assertThrows(DuplicateGuestException.class,
+                () -> planner.registerGuest(new Guest("alice", Appetite.LIGHT, true)));
+        assertEquals(List.of(new Guest("Alice", Appetite.HEARTY, false)), repository.findAll());
     }
 }
