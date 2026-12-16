@@ -24,7 +24,13 @@ describe('CsvCheeseCatalog', () => {
     expect(catalog.pricePerKgInCents('raclette-valais')).toBe(3290);
   });
 
-  it.todo('signale un fromage absent du catalogue');
+  it('signale un fromage absent du catalogue', () => {
+    expect(() => catalog.pricePerKgInCents('comté')).toThrow(UnknownCheeseError);
+  });
 
-  it.todo("échoue quand le fichier du catalogue n'existe pas");
+  it("échoue quand le fichier du catalogue n'existe pas", () => {
+    const missingCatalog = new CsvCheeseCatalog(join(tempDir, 'absent.csv'));
+
+    expect(() => missingCatalog.pricePerKgInCents('raclette-savoie')).toThrow();
+  });
 });
